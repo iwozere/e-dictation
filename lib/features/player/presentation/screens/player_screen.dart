@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/semantics.dart' show SemanticsBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,11 +13,13 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/page_title.dart';
 import '../../../../core/utils/pin_hash.dart';
+import '../../../../core/utils/text_input_focus.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../attempts/presentation/providers/attempts_provider.dart';
 import '../../../attempts/presentation/widgets/student_results_view.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../dictations/domain/dictation.dart';
+import '../../../dictations/domain/dictation_failure.dart';
 import '../../../dictations/presentation/providers/dictations_provider.dart';
 import '../../domain/playback_state_model.dart';
 import '../providers/playback_notifier.dart';
@@ -46,6 +50,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   // Student typing
   final _answerCtrl = TextEditingController();
   final _answerFocus = FocusNode();
+  int _focusRestoreRun = 0;
   final Map<int, String> _answers = {};
   bool _showResults = false;
   bool _savingAttempt = false;
@@ -142,6 +147,39 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       ref.read(playbackNotifierProvider.notifier).next();
       // Keep the cursor in the textbox so the student can type the next
       // sentence straight away (also after clicking "Next →").
+      _answerFocus.requestFocus();
+      unawaited(_restoreAnswerFocusForScreenReader());
+    }
+  }
+
+  /// Re-applies focus to the answer textbox for screen-reader users on web.
+  ///
+  /// With semantics enabled, Flutter's web engine blurs the underlying
+  /// `<input>` when the text connection restarts after a submit, while the
+  /// framework still reports it as focused — so whatever the student types
+  /// next is lost. Toggling focus makes the engine focus the element again.
+  ///
+  /// The blur can arrive late on slow machines, so keep checking until focus
+  /// has held for a while instead of relying on one fixed delay.
+  Future<void> _restoreAnswerFocusForScreenReader() async {
+    if (!kIsWeb || !SemanticsBinding.instance.semanticsEnabled) return;
+
+    final run = ++_focusRestoreRun;
+    bool cancelled() => !mounted || _showResults || run != _focusRestoreRun;
+
+    var stableChecks = 0;
+    for (var i = 0; i < 30 && stableChecks < 5; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      // Leave focus alone if the student has already moved elsewhere.
+      if (cancelled() || !_answerFocus.hasFocus) return;
+      if (platformTextInputHasFocus) {
+        stableChecks++;
+        continue;
+      }
+      stableChecks = 0;
+      _answerFocus.unfocus();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      if (cancelled()) return;
       _answerFocus.requestFocus();
     }
   }
@@ -371,7 +409,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 
   String _errorMessage(Object e) {
-    if (e is Exception) return 'Dictation not found. Check your share code.';
+    if (e is DictationNotFound) {
+      return _isStudentView
+          ? 'Dictation not found. Check your share code.'
+          : 'Dictation not found.';
+    }
     return 'Could not load dictation.';
   }
 
