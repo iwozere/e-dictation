@@ -31,8 +31,8 @@ A structured dictation platform for language teachers and their students. Teache
 
 | Layer | Technology |
 |---|---|
-| Frontend | Flutter 3.44 (web-first, Android/iOS ready) |
-| State management | Riverpod 2 |
+| Frontend | Flutter 3.50 (web-first, Android/iOS ready) |
+| State management | Riverpod 3 |
 | Routing | go_router |
 | Audio playback | just_audio + audio_session |
 | Offline caching | flutter_cache_manager |

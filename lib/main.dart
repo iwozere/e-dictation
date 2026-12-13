@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -23,7 +23,14 @@ Future<void> main() async {
     publishableKey: AppConfig.supabaseAnonKey,
   );
 
-  runApp(const ProviderScope(child: EDictationApp()));
+  runApp(
+    ProviderScope(
+      // Riverpod 3 retries failed providers by default, which would delay error
+      // messages, e.g. when a student opens a wrong share code.
+      retry: (_, _) => null,
+      child: const EDictationApp(),
+    ),
+  );
 }
 
 class EDictationApp extends ConsumerWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -117,7 +117,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Read (not watch) — we only need the current snapshot; the notifier
       // already drives re-evaluation whenever the value changes.
       final authAsync = ref.read(authStateProvider);
-      final user = authAsync.valueOrNull;
+      final user = authAsync.value;
       final isLoading = authAsync.isLoading;
       final path = state.uri.path;
 

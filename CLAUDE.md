@@ -124,7 +124,7 @@ Students open a dictation via share link or 6-char code with no account required
 
 ### State management
 
-Use **Riverpod 2.x with code generation** (`riverpod_annotation`). Prefer `@riverpod` annotated notifiers over manual `StateNotifierProvider`. Run `build_runner` after modifying providers.
+Use **Riverpod 3.x with code generation** (`riverpod_annotation`). Prefer `@riverpod` annotated notifiers over manual `StateNotifierProvider`. Run `build_runner` after modifying providers.
 
 ---
 

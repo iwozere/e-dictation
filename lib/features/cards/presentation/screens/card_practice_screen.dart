@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/scoring/scoring.dart' show ScoringMode;
@@ -86,7 +86,7 @@ class _CardPracticeScreenState extends ConsumerState<CardPracticeScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    if (userAsync.valueOrNull == null) {
+    if (userAsync.value == null) {
       _ensureAnonymousSession();
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }

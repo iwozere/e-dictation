@@ -23,5 +23,5 @@ final authStateProvider = StreamProvider<AppUser?>((ref) {
 
 /// Convenience shortcut: the current user or null (no loading/error wrapping).
 final currentUserProvider = Provider<AppUser?>((ref) {
-  return ref.watch(authStateProvider).valueOrNull;
+  return ref.watch(authStateProvider).value;
 });

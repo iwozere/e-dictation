@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -214,7 +214,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    if (widget.shareCode != null && userAsync.valueOrNull == null) {
+    if (widget.shareCode != null && userAsync.value == null) {
       _ensureAnonymousSession();
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
